@@ -1,0 +1,49 @@
+package local.plaincraft.hyperspeed;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class HyperSpeedCruiseClient implements ClientModInitializer {
+    public static final String MOD_ID = "plaincraft_hyperspeed_lod_cruise";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    @Override
+    public void onInitializeClient() {
+        CruiseConfig.load();
+        ClientTickEvents.END_CLIENT_TICK.register(CruiseController::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(CruiseLightUpdateScheduler::tick);
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> CruiseController.onJoin(client));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> CruiseController.onDisconnect(client));
+        ClientLifecycleEvents.CLIENT_STOPPING.register(CruiseController::onClientStopping);
+        LOGGER.info("HyperSpeed LOD Cruise 0.1.27 initialized: wingBridge=auto(wings_ac>fantasticwings), sessionEnterSpeed={}, sessionExitSpeed={}, recoveryStableTicks={}, clientRender=6, simulationDistance=6 unchanged, playerListViewDistance=untouched, serverChunkCacheTarget={}/{} above {} blocks/tick, chunkCacheRadiusPacket=none, realChunkPrediction=disabled, collisionProbe=disabled, automaticBrake=disabled, hugeTreeGeneration=blocked, lightMeshFreeze={}, lightMeshRecoveryBatch={}, voxyOnlyTerrainDuringCruise={}, pauseSodiumTerrainBuilds={}, normalVoxySubdivision={}, tuneVoxySubdivision={}, dynamicVoxySubdivision={}, cruiseVoxySubdivisionStart={}, cruiseVoxyRange={}-{}, cruiseVoxyTargetFps={}-{}, waterSeamGuard={}, waterSubdivisionMax={}, waterSampleInterval={}, waterRequiredColumns={}, waterExitSamples={}, VSS corridor={}x{}",
+                CruiseConfig.INSTANCE.enterSpeedBlocksPerTick,
+                CruiseConfig.INSTANCE.exitSpeedBlocksPerTick,
+                CruiseConfig.INSTANCE.recoveryStableTicks,
+                CruiseConfig.INSTANCE.cruiseServerViewDistance,
+                CruiseConfig.INSTANCE.highSpeedServerViewDistance,
+                CruiseConfig.INSTANCE.highSpeedViewEnterBlocksPerTick,
+                CruiseConfig.INSTANCE.freezeClientLightMeshUpdatesDuringCruise,
+                CruiseConfig.INSTANCE.lightMeshRecoveryBatchPerTick,
+                CruiseConfig.INSTANCE.useVoxyOnlyTerrainDuringCruise,
+                CruiseConfig.INSTANCE.pauseSodiumTerrainBuildsDuringVoxyOnly,
+                CruiseConfig.INSTANCE.normalVoxySubdivisionSize,
+                CruiseConfig.INSTANCE.tuneVoxySubdivisionDuringCruise,
+                CruiseConfig.INSTANCE.dynamicVoxySubdivisionDuringCruise,
+                CruiseConfig.INSTANCE.cruiseVoxySubdivisionSize,
+                CruiseConfig.INSTANCE.cruiseVoxySubdivisionMinimumSize,
+                CruiseConfig.INSTANCE.cruiseVoxySubdivisionMaximumSize,
+                CruiseConfig.INSTANCE.cruiseVoxyLowFpsThreshold,
+                CruiseConfig.INSTANCE.cruiseVoxyHighFpsThreshold,
+                CruiseConfig.INSTANCE.protectVoxyWaterLodSeamsDuringCruise,
+                CruiseConfig.INSTANCE.cruiseVoxyWaterSubdivisionMaximumSize,
+                CruiseConfig.INSTANCE.voxyWaterSeamSampleIntervalTicks,
+                CruiseConfig.INSTANCE.voxyWaterSeamRequiredWaterColumns,
+                CruiseConfig.INSTANCE.voxyWaterSeamExitStableSamples,
+                CruiseCorridor.HALF_WIDTH_CHUNKS * 2 + 1,
+                CruiseCorridor.FORWARD_CHUNKS);
+    }
+}

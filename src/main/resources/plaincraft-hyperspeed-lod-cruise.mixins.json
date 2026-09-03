@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "local.plaincraft.hyperspeed.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CameraTypeFlightVisibilityMixin",
+    "ClientChunkCacheLightUpdateMixin",
+    "ClientLevelLocalPlayerRenderMixin",
+    "LeawindFlightVisibilityMixin",
+    "LevelRendererLocalPlayerSectionMixin",
+    "LodRequestManagerCruiseMixin",
+    "LowResGridCruiseMixin",
+    "SpiralScannerCruiseMixin",
+    "StreamPrefetcherCruiseMixin",
+    "SodiumTerrainBuildPauseMixin",
+    "TanHugeTreeCruiseGuardMixin",
+    "VoxyChunkBoundWarningGuardMixin",
+    "VoxyOnlyCruiseMixin",
+    "VoxyTraversalShaderCruiseMixin",
+    "VoxyTraversalUniformCruiseMixin",
+    "VssPacingStateCruiseMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

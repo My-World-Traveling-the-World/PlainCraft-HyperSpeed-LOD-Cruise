@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "plaincraft_hyperspeed_lod_cruise",
+  "version": "${version}",
+  "name": "PlainCraft HyperSpeed LOD Cruise",
+  "description": "Stable high-speed flight with isolated server view distance, staged CPU coordination, deferred light remeshing, and optional single-level Voxy cruise terrain.",
+  "authors": [
+    "CAIMEO"
+  ],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "local.plaincraft.hyperspeed.HyperSpeedCruiseClient"
+    ]
+  },
+  "mixins": [
+    "plaincraft-hyperspeed-lod-cruise.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "fabric-api": ">=0.116.13",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "vss": "1.0.0+mc1.21.1",
+    "vss_performance_patch": ">=0.3.2"
+  },
+  "suggests": {
+    "wings_ac": "*",
+    "fantasticwings": "*"
+  }
+}

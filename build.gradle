@@ -1,0 +1,89 @@
+plugins {
+    id 'fabric-loom' version '1.16.3'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+def instanceMods = file('D:/minecraft/Plain Craft Launcher 2/.minecraft/versions/【云游四海】WAYFARING/mods')
+def compileLibs = file('compile-libs')
+def vssPatchJar = fileTree(compileLibs) { include 'vss-performance-patch-compile.jar' }.singleFile
+def vssJar = fileTree(instanceMods) { include 'vss-1.0.0+mc1.21.1.jar' }.singleFile
+def streamsJar = fileTree(instanceMods) {
+    include 'StreamsReflowing-1.21.1-fabric-2.12.8.jar'
+}.singleFile
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modCompileOnly files(vssJar, vssPatchJar)
+    modCompileOnly files(streamsJar)
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test).configureEach {
+    failOnNoDiscoveredTests = false
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+loom {
+    mods {
+        plaincraft_hyperspeed_lod_cruise {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+def selfTestMainClasses = [
+    CruiseMath: 'local.plaincraft.hyperspeed.CruiseMathSelfTest',
+    IdentityAppendingIterable: 'local.plaincraft.hyperspeed.IdentityAppendingIterableSelfTest',
+    CruiseServerViewPlan: 'local.plaincraft.hyperspeed.CruiseServerViewPlanSelfTest',
+    CruiseSessionPolicy: 'local.plaincraft.hyperspeed.CruiseSessionPolicySelfTest',
+    CruiseHighSpeedViewPolicy: 'local.plaincraft.hyperspeed.CruiseHighSpeedViewPolicySelfTest',
+    CruiseResourcePolicy: 'local.plaincraft.hyperspeed.CruiseResourcePolicySelfTest',
+    CruiseLightUpdatePolicy: 'local.plaincraft.hyperspeed.CruiseLightUpdatePolicySelfTest',
+    CruiseVoxyRenderPolicy: 'local.plaincraft.hyperspeed.CruiseVoxyRenderPolicySelfTest',
+    CruiseSodiumTerrainBuildPolicy: 'local.plaincraft.hyperspeed.CruiseSodiumTerrainBuildPolicySelfTest',
+    CruiseVoxySubdivisionPolicy: 'local.plaincraft.hyperspeed.CruiseVoxySubdivisionPolicySelfTest',
+    CruiseVoxySingleLodPolicy: 'local.plaincraft.hyperspeed.CruiseVoxySingleLodPolicySelfTest',
+    CruiseWaterSeamPolicy: 'local.plaincraft.hyperspeed.CruiseWaterSeamPolicySelfTest'
+]
+
+selfTestMainClasses.each { taskSuffix, selfTestClass ->
+    tasks.register("selfTest${taskSuffix}", JavaExec) {
+        group = 'verification'
+        description = "Runs ${selfTestClass}."
+        dependsOn tasks.named('testClasses')
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = selfTestClass
+    }
+}
+
+tasks.register('selfTest') {
+    group = 'verification'
+    description = 'Runs every HyperSpeed self test.'
+    dependsOn selfTestMainClasses.keySet().collect { "selfTest${it}" }
+}

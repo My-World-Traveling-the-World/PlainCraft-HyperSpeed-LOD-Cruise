@@ -14,8 +14,9 @@ repositories {
 
 def instanceMods = file('D:/minecraft/Plain Craft Launcher 2/.minecraft/versions/【云游四海】WAYFARING/mods')
 def compileLibs = file('compile-libs')
-def vssPatchJar = fileTree(compileLibs) { include 'vss-performance-patch-compile.jar' }.singleFile
-def vssJar = fileTree(instanceMods) { include 'vss-1.0.0+mc1.21.1.jar' }.singleFile
+// 2026-09-20：VSS 已从第三方 dev.micr.vss 换成官方 0.14.0（dev.vox.lss，mod id = lss）。
+// 同时 vss-performance-patch 被废弃（官方已内建同等能力），故不再依赖它的 jar。
+def vssJar = fileTree(instanceMods) { include 'voxy-server-side-fabric*.jar' }.singleFile
 def streamsJar = fileTree(instanceMods) {
     include 'StreamsReflowing-1.21.1-fabric-2.12.8.jar'
 }.singleFile
@@ -25,7 +26,12 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    modCompileOnly files(vssJar, vssPatchJar)
+    // ⚠️ 用 compileOnly 而非 modCompileOnly：
+    // 官方 VSS 0.14.0 由 Loom 1.17.13 构建，本工程是 1.16.3，
+    // 走 mod 通道会被拒绝（"Mod was built with a newer version of Loom"）。
+    // 我们只需要它的类做编译期符号解析（Mixin 用 targets 字符串，运行时不链接），
+    // 故普通 compileOnly 即可。
+    compileOnly files(vssJar)
     modCompileOnly files(streamsJar)
 }
 

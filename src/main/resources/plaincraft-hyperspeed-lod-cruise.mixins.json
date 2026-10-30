@@ -9,17 +9,14 @@
     "ClientLevelLocalPlayerRenderMixin",
     "LeawindFlightVisibilityMixin",
     "LevelRendererLocalPlayerSectionMixin",
-    "LodRequestManagerCruiseMixin",
     "LowResGridCruiseMixin",
-    "SpiralScannerCruiseMixin",
     "StreamPrefetcherCruiseMixin",
     "SodiumTerrainBuildPauseMixin",
     "TanHugeTreeCruiseGuardMixin",
     "VoxyChunkBoundWarningGuardMixin",
     "VoxyOnlyCruiseMixin",
     "VoxyTraversalShaderCruiseMixin",
-    "VoxyTraversalUniformCruiseMixin",
-    "VssPacingStateCruiseMixin"
+    "VoxyTraversalUniformCruiseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

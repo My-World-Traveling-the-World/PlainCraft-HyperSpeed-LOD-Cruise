@@ -58,6 +58,26 @@ public final class CruiseConfig {
     public int vssGenerationConcurrency = 8;
     public int vssSyncConcurrency = 8;
     public int vssRequestsPerTick = 18;
+    /**
+     * 地面移动（走路/跑步，非飞行非巡航）时的 VSS 扫描间隔，单位 tick。
+     *
+     * <p>背景：VSS 的 {@code SpiralScanner.advanceScanTick()} 硬编码每 20 tick（1 秒）
+     * 才扫描一次新暴露的区块（字节码实证：{@code if (++scanTickCounter < 20) return false;}）。
+     * 这造成「跑图时 LOD 慢一拍」——跑到新位置后最多要等 1 秒才被发现并请求，
+     * 叠加传输与摄入，累计 2~6 秒才渲染出来。真机日志印证：稳态下
+     * {@code vssRequestRate} 与 {@code vssReceiveRate} 都是 7/s（供需已匹配），
+     * 说明瓶颈不是服务端供给，而是客户端【发现新需求】的频率。</p>
+     *
+     * <p>巡航（飞行）路径已由 {@link #vssScanIntervalTicks} 覆盖（默认 1 tick，
+     * 见 SpiralScannerCruiseMixin），但地面移动不触发巡航，只能用默认的 20 tick。
+     * 本项补上地面移动的快扫。取值默认 5（0.25 秒）；设回 20 即完全恢复原版行为。</p>
+     */
+    public int groundMoveScanIntervalTicks = 5;
+    /**
+     * 触发地面快扫所需的最低速度（格/tick）。默认 0.05（=1 格/秒）。
+     * 走路约 0.2、跑步约 0.28，都远高于阈值；站着不动时不额外扫描。
+     */
+    public double groundMoveScanSpeedBlocksPerTick = 0.05;
     public int recoveryStableTicks = 200;
     public int restoreStepTicks = 10;
     public int restoreViewStep = 2;
@@ -154,6 +174,9 @@ public final class CruiseConfig {
         corridorHalfWidthChunks = CruiseCorridor.HALF_WIDTH_CHUNKS;
         turnHysteresisDegrees = clamp(turnHysteresisDegrees, 0.0, 20.0);
         vssScanIntervalTicks = clamp(vssScanIntervalTicks, 1, 10);
+        // 允许 1~20：20 即完全等同于 VSS 原版行为（每 20 tick 扫一次）。
+        groundMoveScanIntervalTicks = clamp(groundMoveScanIntervalTicks, 1, 20);
+        groundMoveScanSpeedBlocksPerTick = clamp(groundMoveScanSpeedBlocksPerTick, 0.0, 4.0);
         vssScanBudget = CruiseCorridor.CHUNK_COUNT;
         vssGenerationConcurrency = clamp(vssGenerationConcurrency, 1, 32);
         vssSyncConcurrency = clamp(vssSyncConcurrency, 1, 64);

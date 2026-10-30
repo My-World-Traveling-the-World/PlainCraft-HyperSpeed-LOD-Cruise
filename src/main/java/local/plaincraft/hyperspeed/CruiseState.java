@@ -137,6 +137,35 @@ public final class CruiseState {
         return active && clientTick % CruiseConfig.INSTANCE.vssScanIntervalTicks == 0;
     }
 
+    /**
+     * 地面移动快扫：走路/跑步时也把 VSS 的扫描间隔从原版硬编码的 20 tick 提到
+     * {@link CruiseConfig#groundMoveScanIntervalTicks}（默认 5 tick = 0.25 秒）。
+     *
+     * <p>与巡航的区别：巡航用 {@link #isScanTick()}（间隔 {@code vssScanIntervalTicks}，
+     * 默认 1 tick）并额外走「前方走廊」扫描；本方法只改【扫描频率】，不改扫描内容，
+     * 因此请求仍然是 VSS 原本的螺旋扫描（全半径），语义最保守。</p>
+     *
+     * <p>不动时不触发（速度低于阈值），避免站着发呆也刷请求。</p>
+     */
+    public static boolean isGroundMoveScanTick() {
+        if (active) {
+            return true;   // 巡航时由 isScanTick 路径接管，这里不干预
+        }
+        int interval = CruiseConfig.INSTANCE.groundMoveScanIntervalTicks;
+        if (interval >= 20) {
+            return false;  // 20 = 原版行为，交回 VSS 自己计数
+        }
+        if (speedBlocksPerTick < CruiseConfig.INSTANCE.groundMoveScanSpeedBlocksPerTick) {
+            return false;
+        }
+        return clientTick % interval == 0;
+    }
+
+    public static boolean isGroundMoving() {
+        return !active
+                && speedBlocksPerTick >= CruiseConfig.INSTANCE.groundMoveScanSpeedBlocksPerTick;
+    }
+
     public static double directionX() {
         return directionX;
     }

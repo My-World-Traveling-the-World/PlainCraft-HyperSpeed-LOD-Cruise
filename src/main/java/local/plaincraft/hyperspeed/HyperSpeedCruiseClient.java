@@ -26,7 +26,8 @@ public final class HyperSpeedCruiseClient implements ClientModInitializer {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> CruiseController.onJoin(client));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> CruiseController.onDisconnect(client));
         ClientLifecycleEvents.CLIENT_STOPPING.register(CruiseController::onClientStopping);
-        LOGGER.info("HyperSpeed LOD Cruise 0.1.27 initialized: wingBridge=auto(wings_ac>fantasticwings), sessionEnterSpeed={}, sessionExitSpeed={}, recoveryStableTicks={}, clientRender=6, simulationDistance=6 unchanged, playerListViewDistance=untouched, serverChunkCacheTarget={}/{} above {} blocks/tick, chunkCacheRadiusPacket=none, realChunkPrediction=disabled, collisionProbe=disabled, automaticBrake=disabled, hugeTreeGeneration=blocked, lightMeshFreeze={}, lightMeshRecoveryBatch={}, voxyOnlyTerrainDuringCruise={}, pauseSodiumTerrainBuilds={}, normalVoxySubdivision={}, tuneVoxySubdivision={}, dynamicVoxySubdivision={}, cruiseVoxySubdivisionStart={}, cruiseVoxyRange={}-{}, cruiseVoxyTargetFps={}-{}, waterSeamGuard={}, waterSubdivisionMax={}, waterSampleInterval={}, waterRequiredColumns={}, waterExitSamples={}, VSS corridor={}x{}",
+        LOGGER.info("HyperSpeed LOD Cruise {} initialized: wingBridge=auto(wings_ac>fantasticwings), sessionEnterSpeed={}, sessionExitSpeed={}, recoveryStableTicks={}, clientRender=6, simulationDistance=6 unchanged, playerListViewDistance=untouched, serverChunkCacheTarget={}/{} above {} blocks/tick, chunkCacheRadiusPacket=none, realChunkPrediction=disabled, collisionProbe=disabled, automaticBrake=disabled, hugeTreeGeneration=blocked, lightMeshFreeze={}, lightMeshRecoveryBatch={}, voxyOnlyTerrainDuringCruise={}, pauseSodiumTerrainBuilds={}, normalVoxySubdivision={}, tuneVoxySubdivision={}, dynamicVoxySubdivision={}, cruiseVoxySubdivisionStart={}, cruiseVoxyRange={}-{}, cruiseVoxyTargetFps={}-{}, waterSeamGuard={}, waterSubdivisionMax={}, waterSampleInterval={}, waterRequiredColumns={}, waterExitSamples={}, VSS corridor={}x{}",
+                version(),
                 CruiseConfig.INSTANCE.enterSpeedBlocksPerTick,
                 CruiseConfig.INSTANCE.exitSpeedBlocksPerTick,
                 CruiseConfig.INSTANCE.recoveryStableTicks,
@@ -52,5 +53,25 @@ public final class HyperSpeedCruiseClient implements ClientModInitializer {
                 CruiseConfig.INSTANCE.voxyWaterSeamExitStableSamples,
                 CruiseCorridor.HALF_WIDTH_CHUNKS * 2 + 1,
                 CruiseCorridor.FORWARD_CHUNKS);
+    }
+
+    /**
+     * 本 mod 的实际版本，运行时从 {@code fabric.mod.json} 读。
+     *
+     * <p>原先这里硬编码 {@code 0.1.27}，之后版本一路涨到 0.2.x 而日志纹丝不动 ——
+     * 日志说 0.1.27、模组列表说 0.2.3，排查时完全没法判断跑的到底是哪一版。
+     * 现在读 {@code FabricLoader} 的 mod metadata，跟着 {@code gradle.properties}
+     * 的 {@code mod_version} 自动走，不会再漂。</p>
+     */
+    private static String version() {
+        try {
+            return net.fabricmc.loader.api.FabricLoader.getInstance()
+                    .getModContainer(MOD_ID)
+                    .map(container -> container.getMetadata().getVersion().getFriendlyString())
+                    .orElse("unknown");
+        } catch (Throwable failure) {
+            // 版本读不到绝不能影响初始化。
+            return "unknown";
+        }
     }
 }

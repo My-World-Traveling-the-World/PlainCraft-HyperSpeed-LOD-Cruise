@@ -18,6 +18,9 @@ public final class HyperSpeedCruiseClient implements ClientModInitializer {
         // 时机必须早于任何世界加载：RoadWeaver 的 initial generation 在服务端启动时就跑，
         // 晚注册会让它在该阶段读到「无 provider」而退回默认线程数。
         RoadWeaverLoadSignals.register();
+        // 反方向：把本 mod 的资源档位公布给消费方（替代 chunkier 侧 Class.forName 反射
+        // 进来取 Method 每 25ms 反射调用）。同样是「越早越好」，但要早于第一次渲染。
+        CruiseSignalsProvider.register();
         ClientTickEvents.END_CLIENT_TICK.register(CruiseController::tick);
         ClientTickEvents.END_CLIENT_TICK.register(CruiseLightUpdateScheduler::tick);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> CruiseController.onJoin(client));

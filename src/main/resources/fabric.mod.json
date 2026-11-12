@@ -17,6 +17,7 @@
     "plaincraft-hyperspeed-lod-cruise.mixins.json"
   ],
   "depends": {
+    "roadweaver_api": ">=1",
     "fabricloader": ">=0.18.4",
     "fabric-api": ">=0.116.13",
     "minecraft": "1.21.1",

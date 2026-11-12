@@ -18,7 +18,9 @@ def compileLibs = file('compile-libs')
 // 同时 vss-performance-patch 被废弃（官方已内建同等能力），故不再依赖它的 jar。
 def vssJar = fileTree(instanceMods) { include 'voxy-server-side-fabric*.jar' }.singleFile
 def streamsJar = fileTree(instanceMods) {
-    include 'StreamsReflowing-1.21.1-fabric-2.12.8.jar'
+    // 通配而不是写死补丁号：部署件会随 fix 号递增（当前是 -2.12.8-fix7），
+    // 写死会在每次修完河流之后让本工程编不过。
+    include 'StreamsReflowing-1.21.1-fabric-2.12.8*.jar'
 }.singleFile
 
 dependencies {
@@ -33,6 +35,10 @@ dependencies {
     // 故普通 compileOnly 即可。
     compileOnly files(vssJar)
     modCompileOnly files(streamsJar)
+    // RoadWeaver 对外契约（标准 API）。**compileOnly 即可**：
+    // 运行期由独立部署的 roadweaver_api mod 提供这些类，本工程不打包它们。
+    // 路径不带版本号，道路升版不用改这里。
+    compileOnly files(rootProject.file("../roadweaver/api/build/contract/roadweaver-api-contract-named.jar"))
 }
 
 processResources {

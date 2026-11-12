@@ -14,6 +14,10 @@ public final class HyperSpeedCruiseClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CruiseConfig.load();
+        // 以 RoadWeaver 标准 API 暴露本 mod 的负载状态。
+        // 时机必须早于任何世界加载：RoadWeaver 的 initial generation 在服务端启动时就跑，
+        // 晚注册会让它在该阶段读到「无 provider」而退回默认线程数。
+        RoadWeaverLoadSignals.register();
         ClientTickEvents.END_CLIENT_TICK.register(CruiseController::tick);
         ClientTickEvents.END_CLIENT_TICK.register(CruiseLightUpdateScheduler::tick);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> CruiseController.onJoin(client));

@@ -12,16 +12,17 @@ repositories {
     maven { url = 'https://maven.fabricmc.net/' }
 }
 
-def instanceMods = file('D:/minecraft/Plain Craft Launcher 2/.minecraft/versions/【云游四海】WAYFARING/mods')
-def compileLibs = file('compile-libs')
+def instanceMods = file(providers.gradleProperty('instanceModsDir').orElse(
+        'D:/minecraft/Plain Craft Launcher 2/.minecraft/versions/【云游四海】WAYFARING/mods').get())
 // 2026-09-20：VSS 已从第三方 dev.micr.vss 换成官方 0.14.0（dev.vox.lss，mod id = lss）。
 // 同时 vss-performance-patch 被废弃（官方已内建同等能力），故不再依赖它的 jar。
-def vssJar = fileTree(instanceMods) { include 'voxy-server-side-fabric*.jar' }.singleFile
-def streamsJar = fileTree(instanceMods) {
-    // 通配而不是写死补丁号：部署件会随 fix 号递增（当前是 -2.12.8-fix7），
-    // 写死会在每次修完河流之后让本工程编不过。
-    include 'StreamsReflowing-1.21.1-fabric-2.12.8*.jar'
-}.singleFile
+def vssJar = providers.gradleProperty('vssJar').map { file(it) }.orElse(providers.provider {
+    fileTree(instanceMods) { include 'voxy-server-side-fabric*.jar', 'vss-*-fabric-1.21.1.jar' }.singleFile
+}).get()
+// 同时识别原发行名和本地生产包名，避免仅改名就丢失编译输入。
+def streamsJar = providers.gradleProperty('streamsJar').map { file(it) }.orElse(providers.provider {
+    fileTree(instanceMods) { include 'StreamsReflowing-1.21.1-fabric-2.12.8*.jar', 'streamsreflowing-2.12.8*.jar' }.singleFile
+}).get()
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -38,7 +39,10 @@ dependencies {
     // RoadWeaver 对外契约（标准 API）。**compileOnly 即可**：
     // 运行期由独立部署的 roadweaver_api mod 提供这些类，本工程不打包它们。
     // 路径不带版本号，道路升版不用改这里。
-    compileOnly files(rootProject.file("../roadweaver/api/build/contract/roadweaver-api-contract-named.jar"))
+    def apiDir = rootProject.file(providers.gradleProperty('worldgenApiProjectDir').orElse('../plaincraft-worldgen-api').get())
+    def apiJar = new File(apiDir, 'api/build/contract/roadweaver-api-contract-named.jar')
+    if (!apiJar.isFile()) throw new GradleException("缺世界生成 API 的 named 契约，请先在 ${apiDir} 执行 :api:contractJar")
+    compileOnly files(apiJar)
 }
 
 processResources {

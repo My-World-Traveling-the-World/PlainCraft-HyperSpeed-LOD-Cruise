@@ -42,7 +42,7 @@
 ### ⚠️ 已知限制
 
 - 本模组为**仅客户端**（`environment: client`）且主要面向单人整合端集成服务端；不提供前向碰撞探测或自动刹车，接近未生成区域或山体前需主动减速。
-- **直接 Mixin 强依赖（`require = 1`）**：`StreamPrefetcherCruiseMixin` 与 `LowResGridCruiseMixin` 直接注入 `StreamsReflowing`（含混淆方法 `a(I)V`），但 `fabric.mod.json` 未声明 `streamsreflowing` 为必需依赖，详见 [已知问题与维护](docs/maintenance/known-issues.md)。
+- **河流版本兼容**。安装 `StreamsReflowing` 时，巡航会注入河流的预取和采样方法。更换版本后，若目标类仍在但方法已改名，可能导致加载失败。详见 [B05 核对结果](docs/maintenance/known-issues.md)。
 
 ---
 
@@ -53,7 +53,7 @@
 | 运行端 | **仅客户端**（`environment: client`） |
 | Minecraft / Loader | Minecraft `1.21.1` / Fabric Loader `>=0.18.4`（构建目标 `0.19.3`）/ Java `21` |
 | 必需依赖（`depends`） | `roadweaver_api >=1`、`fabric-api >=0.116.13` |
-| 隐式运行期要求 | 需存在 `StreamsReflowing`（否则 `require = 1` Mixin 会阻止客户端启动） |
+| 可选运行期联动 | `StreamsReflowing` 的目标类缺失时，`@Pseudo` 跳过对应注入。编译本项目时仍需提供河流 JAR。 |
 | 建议配合（`suggests`） | `wings_ac` 或 `fantasticwings`（其一）；另有 Voxy、VSS、Sodium、EntityCulling、Tan's Huge Trees 联动 |
 
 ---
